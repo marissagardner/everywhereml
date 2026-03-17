@@ -111,6 +111,11 @@ class MjpegCollector:
         :return:
         """
         return self._collect(progress=lambda _i, _duration: _i / num_samples)
+    
+    def take_single_picture(self, name):
+        images = self._collect(progress=lambda _i, _duration: _i / 1)
+        self.save_to_folder(images, name, "photos")
+        return images
 
     def _collect(self, progress):
         """
@@ -151,3 +156,34 @@ class MjpegCollector:
                         break
 
         return frames
+    
+    def save_to_folder(self, images, dataset_name, base_folder):
+        # save to disk
+        if not isdir(base_folder):
+            info(f'creating {abspath(base_folder)} folder')
+            mkdir(base_folder)
+
+        # make sure folder is created
+        while not isdir(base_folder):
+            info(f'Folder {abspath(base_folder)} does not exists and cannot be created. Please create manually')
+            input('Press [Enter] when you\'re done')
+
+        target_folder = abspath(join(base_folder, dataset_name))
+
+        if not isdir(target_folder):
+            info(f'creating {target_folder} folder')
+            mkdir(target_folder)
+
+        # make sure folder is created
+        while not isdir(target_folder):
+            info(f'Folder {target_folder} does not exists and cannot be created. Please create manually')
+            input('Press [Enter] when you\'re done')
+
+        timestamp = time()
+
+        for i, im in enumerate(images):
+            image_path = join(target_folder, f'{timestamp}_{i}.jpg')
+
+            with open(image_path, 'wb') as file:
+                debug(f'Saving image to {image_path}')
+                file.write(im)
